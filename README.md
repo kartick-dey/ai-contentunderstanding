@@ -1,13 +1,15 @@
 # Azure AI Content Understanding Example
 
-This project analyzes a sample PDF using an Azure AI Content Understanding
-analyzer.
+This project uses the Azure AI Content Understanding SDK to submit a public
+sample invoice PDF to a configured document analyzer and print the analysis
+result.
 
 ## Requirements
 
 - Python 3.9 or later
-- An Azure AI Foundry or Content Understanding resource
-- A configured analyzer ID and resource key
+- An Azure AI Foundry or Content Understanding resource with a deployed
+  document analyzer
+- The resource endpoint and key, plus the analyzer ID
 
 ## Setup
 
@@ -23,19 +25,25 @@ cp .env.example .env
 In Windows PowerShell, activate the environment with:
 
 ```powershell
+py -m venv .venv
 .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-Edit `.env` and set your resource endpoint, key, and analyzer ID:
+Edit `.env` and set the endpoint and key for the same resource as your
+document analyzer:
 
 ```dotenv
 FOUNDRY_ENDPOINT=https://your-foundry-resource.services.ai.azure.com/
-FOUNDRY_KEY=replace-with-your-foundry-key
-ANALYZER_ID=your-analyzer-id
+FOUNDRY_KEY=your-foundry-key
+DOCUMENT_ANALYZER_ID=your-deployed-document-analyzer-id
 ```
 
 The script loads these values from `.env`. Keep real keys in `.env`, which is
 ignored by Git; `.env.example` contains placeholders and is safe to commit.
+`AUDIO_ANALYZER_ID` is also present in the example template for future use, but
+the current script does not read it.
 
 ## Run
 
@@ -43,9 +51,21 @@ ignored by Git; `.env.example` contains placeholders and is safe to commit.
 python document_analyzer.py
 ```
 
-The example submits a public sample invoice PDF for analysis and prints the
-content returned by the configured analyzer. Update `inputs` in
-`document_analyzer.py` to analyze a different supported document URL.
+`document_analyzer.py` creates a `ContentUnderstandingClient`, starts an
+analysis with `begin_analyze`, waits for the operation to finish, and prints
+each returned content item's type, ID, text, and metadata. The current input is
+a public sample invoice PDF URL. To analyze another document, update the URL
+in the `inputs` list to a URL the service can access and that uses a supported
+file format.
+
+## Troubleshooting
+
+- **Missing endpoint, key, or analyzer ID:** check the names in `.env`; the
+  analyzer ID variable is `DOCUMENT_ANALYZER_ID`.
+- **Authentication or analyzer errors:** verify that the key and deployed
+  analyzer belong to the resource specified by `FOUNDRY_ENDPOINT`.
+- **Analysis cannot access the input:** confirm the document URL is reachable
+  by the service and points to a supported file.
 
 ## Dependencies
 

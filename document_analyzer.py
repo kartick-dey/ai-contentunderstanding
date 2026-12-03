@@ -7,7 +7,7 @@ load_dotenv()
 
 endpoint = os.getenv("FOUNDRY_ENDPOINT")
 key = os.getenv("FOUNDRY_KEY")
-analyzer_id = os.getenv("ANALYZER_ID")
+analyzer_id = os.getenv("DOCUMENT_ANALYZER_ID")
 
 client = ContentUnderstandingClient(endpoint=endpoint, credential=AzureKeyCredential(key=key))
 
